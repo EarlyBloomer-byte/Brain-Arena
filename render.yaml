@@ -1,0 +1,9 @@
+# One-click server deploy on Render (free tier). Connect the GitHub repo, Render reads this file.
+services:
+  - type: web
+    name: brain-arena
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health

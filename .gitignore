@@ -1,0 +1,5 @@
+node_modules/
+android/
+server/data/
+*.log
+.DS_Store

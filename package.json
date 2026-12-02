@@ -1,0 +1,20 @@
+{
+  "name": "brain-arena",
+  "version": "1.0.0",
+  "description": "Brain Arena - knowledge battle game (Android via Capacitor) + multiplayer server",
+  "private": true,
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node scripts/test-engine.js",
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "engines": { "node": ">=18" }
+}

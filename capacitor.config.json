@@ -1,0 +1,7 @@
+{
+  "appId": "com.brainarena.game",
+  "appName": "Brain Arena",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": true }
+}
