@@ -3,3 +3,4 @@ android/
 server/data/
 *.log
 .DS_Store
+notes.md

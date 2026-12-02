@@ -1,7 +1,6 @@
 # 🧠 Brain Arena — Challenge Your Mind. Compete With the World.
 
 A mobile-first knowledge battle game for Android: solo, daily, survival, vs-AI and live online 1v1 — across 8 categories and 3 difficulty levels, with African history and culture as a first-class category.
-Built for the **Mavuly Hackathon 2026 (Game track)**.
 
 ## Features
 | Mode | What it does |
@@ -16,18 +15,6 @@ Built for the **Mavuly Hackathon 2026 (Game track)**.
 **Categories (8):** Science · Mathematics · Technology · History · Sports · General Knowledge · African History & Culture · Entertainment.
 **Difficulty:** points scale ×1 / ×1.5 / ×2 and each tier has its own questions. Maths also generates unlimited procedural questions.
 
-## Project layout
-```
-www/                 The game (plain HTML/CSS/JS — no build step). Capacitor wraps this as the Android app.
-  js/questions.js    Question bank (edit/add questions here)
-  js/engine.js       Shared logic: picking, scoring, ranks, maths generator (also used by the server)
-  js/app.js          UI + all game modes
-  js/config.js       BA_SERVER url (enables online + global leaderboard)
-server/server.js     Node server: WebSocket 1v1 matchmaking, leaderboard API, serves www/ for browser play
-scripts/             test-engine.js, test-server.js, test-ui.js
-.github/workflows/   Builds the APK in the cloud
-```
-
 ## Run it locally (browser)
 ```bash
 npm install
@@ -36,17 +23,6 @@ npm test             # validates all questions + engine
 node scripts/test-server.js   # full online match between two bots
 npm i --no-save jsdom && node scripts/test-ui.js   # plays every mode headlessly
 ```
-
-## Get the APK (no Android Studio needed)
-1. Create a **public** GitHub repo and push this folder to `main`.
-2. Open the **Actions** tab → *Build Android APK* runs automatically (≈5 min).
-3. Download `brain-arena-apk` from the run page → unzip → `brain-arena.apk`. Install on your phone (allow "install unknown apps").
-   Tag a release (`git tag v1.0.0 && git push --tags`) to get a direct download link on the Releases page.
-
-## Enable online multiplayer
-1. Deploy the server: render.com → New → Blueprint → select the repo (`render.yaml` is included). Copy the URL, e.g. `https://brain-arena.onrender.com`.
-2. In GitHub: *Settings → Secrets and variables → Actions → Variables* → add `BA_SERVER` = that URL → re-run the workflow. (Or edit `www/js/config.js` by hand.)
-   Free Render instances sleep when idle — open the URL once before your demo to wake it.
 
 ## Build locally instead
 `npm install && npx cap add android && npx cap sync android && cd android && ./gradlew assembleDebug`
