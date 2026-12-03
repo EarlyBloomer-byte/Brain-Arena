@@ -25,7 +25,7 @@ const server = http.createServer((req, res) => {
   if (url.pathname === '/health') return json(res, 200, { ok: true, online: wss.clients.size, waiting: waiting ? 1 : 0 });
   if (url.pathname === '/api/leaderboard' && req.method === 'GET') {
     const top = Object.values(lb).sort((a, b) => b.xp - a.xp).slice(0, 25)
-      .map(p => ({ id: p.id.slice(0, 6), name: p.name, xp: p.xp, rank: E.rankFor(p.xp).name }));
+      .map(p => ({ id: p.id.slice(0, 6), name: p.name, xp: p.xp, rank: E.rankFor(p.xp).name, ridx: E.rankFor(p.xp).idx, av: p.av || 0, th: p.th || 0 }));
     return json(res, 200, top);
   }
   if (url.pathname === '/api/score' && req.method === 'POST') {
@@ -35,7 +35,7 @@ const server = http.createServer((req, res) => {
         const d = JSON.parse(body); const id = String(d.id || '').slice(0, 40);
         if (!id) return json(res, 400, { error: 'id' });
         const xp = Math.max(0, Math.min(1e6, Math.floor(Number(d.xp) || 0)));
-        lb[id] = { id, name: clean(d.name), xp: Math.max(xp, (lb[id] && lb[id].xp) || 0), t: Date.now() };
+        lb[id] = { id, av: Math.max(0, Math.min(7, Number(d.av) || 0)), th: Math.max(0, Math.min(9, Number(d.th) || 0)), name: clean(d.name), xp: Math.max(xp, (lb[id] && lb[id].xp) || 0), t: Date.now() };
         dirty = true; json(res, 200, { ok: true });
       } catch (e) { json(res, 400, { error: 'bad json' }); }
     });
@@ -58,11 +58,11 @@ const send = (ws, o) => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); }
 
 class Match {
   constructor(a, b) {
-    this.p = [a, b]; this.score = [0, 0]; this.i = -1; this.over = false; this.timer = null;
+    this.p = [a, b]; this.score = [0, 0]; this.streak = [0, 0]; this.i = -1; this.over = false; this.timer = null;
     const seen = new Set();
     this.qs = [...E.pick('mix', 'e', 3, null, seen), ...E.pick('mix', 'm', 4, null, seen), ...E.pick('mix', 'h', 3, null, seen)];
     a.match = b.match = this; a.idx = 0; b.idx = 1;
-    send(a, { t: 'match', opp: b.name, n: QCOUNT }); send(b, { t: 'match', opp: a.name, n: QCOUNT });
+    send(a, { t: 'match', opp: b.name, oav: b.av, n: QCOUNT }); send(b, { t: 'match', opp: a.name, oav: a.av, n: QCOUNT });
     setTimeout(() => this.next(), 1500);
   }
   next() {
@@ -84,11 +84,11 @@ class Match {
     clearTimeout(this.timer); if (this.over || this.revealed === this.i) return; this.revealed = this.i;
     const q = this.qs[this.i], res = [0, 1].map(k => {
       const a = this.ans[k], ok = !!a && a.c === q.a;
-      const gain = ok ? E.scoreFor(q.diff, QTIME - a.ms, QTIME) : 0; this.score[k] += gain;
+      const gain = ok ? E.scoreFor(q.diff, QTIME - a.ms, QTIME, this.streak[k]) : 0; this.score[k] += gain; this.streak[k] = ok ? this.streak[k] + 1 : 0;
       return { ok, gain, pick: a ? a.c : -1 };
     });
     this.p.forEach((ws, k) => send(ws, { t: 'rev', i: this.i, a: q.a, cat: q.cat,
-      you: { ok: res[k].ok, gain: res[k].gain, score: this.score[k] }, opp: { ok: res[1 - k].ok, pick: res[1 - k].pick, score: this.score[1 - k] } }));
+      you: { ok: res[k].ok, gain: res[k].gain, score: this.score[k], streak: this.streak[k] }, opp: { ok: res[1 - k].ok, pick: res[1 - k].pick, score: this.score[1 - k] } }));
     this.timer = setTimeout(() => this.next(), REVEAL_MS);
   }
   end(forfeitBy) {
@@ -102,7 +102,7 @@ wss.on('connection', ws => {
   ws.on('message', raw => {
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     if (m.t === 'find') {
-      if (ws.match || waiting === ws) return; ws.name = clean(m.name);
+      if (ws.match || waiting === ws) return; ws.name = clean(m.name); ws.av = Math.max(0, Math.min(7, Number(m.av) || 0));
       if (waiting && waiting.readyState === 1) { const a = waiting; waiting = null; new Match(a, ws); } else waiting = ws;
     } else if (m.t === 'cancel') { if (waiting === ws) waiting = null; }
     else if (m.t === 'ans' && ws.match) ws.match.answer(ws, m);

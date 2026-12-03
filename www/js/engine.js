@@ -1,26 +1,28 @@
 // Shared game logic. Used by the Android/web client AND the multiplayer server.
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./questions.js'));
-  else root.BA = factory(root.BA_Q);
-})(typeof self !== 'undefined' ? self : this, function (Q) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./questions.js'), require('./questions2.js'));
+  else root.BA = factory(root.BA_Q, root.BA_Q2);
+})(typeof self !== 'undefined' ? self : this, function (Q1, Q2) {
+  const Q = {};
+  Object.keys(Q1).forEach(c => { Q[c] = {}; ['e', 'm', 'h'].forEach(d => { Q[c][d] = Q1[c][d].concat((Q2 && Q2[c] && Q2[c][d]) || []); }); });
   const CATS = [
-    { id: 'sci', name: 'Science', icon: '🔬', color: '#22c55e', desc: 'Physics, biology, chemistry and the natural world' },
-    { id: 'math', name: 'Mathematics', icon: '➗', color: '#3b82f6', desc: 'Numbers, logic, geometry and quick mental maths' },
-    { id: 'tech', name: 'Technology', icon: '💻', color: '#a855f7', desc: 'Computing, the internet and modern inventions' },
-    { id: 'hist', name: 'History', icon: '🏛️', color: '#f59e0b', desc: 'Empires, revolutions and turning points worldwide' },
-    { id: 'sport', name: 'Sports', icon: '⚽', color: '#ef4444', desc: 'Football, athletics, the Olympics and more' },
-    { id: 'gk', name: 'General Knowledge', icon: '🧠', color: '#14b8a6', desc: 'Geography, nature and everyday facts' },
-    { id: 'afr', name: 'African History & Culture', icon: '🦁', color: '#eab308', desc: 'Kingdoms, leaders, literature and culture across Africa' },
-    { id: 'ent', name: 'Entertainment', icon: '🎬', color: '#ec4899', desc: 'Film, music, TV and books' }
+    { id: 'sci', name: 'Science', color: '#22c55e', desc: 'Physics, biology, chemistry and the natural world' },
+    { id: 'math', name: 'Mathematics', color: '#3b82f6', desc: 'Numbers, logic, geometry and quick mental maths' },
+    { id: 'tech', name: 'Technology', color: '#a855f7', desc: 'Computing, the internet and modern inventions' },
+    { id: 'hist', name: 'History', color: '#e0b341', desc: 'Empires, revolutions and turning points worldwide' },
+    { id: 'sport', name: 'Sports', color: '#ef4444', desc: 'Football, athletics, the Olympics and more' },
+    { id: 'gk', name: 'General Knowledge', color: '#14b8a6', desc: 'Geography, nature and everyday facts' },
+    { id: 'afr', name: 'African History & Culture', color: '#ff7a3d', desc: 'Kingdoms, leaders, literature and culture across Africa' },
+    { id: 'ent', name: 'Entertainment', color: '#ec4899', desc: 'Film, music, TV and books' }
   ];
   const DIFFS = ['e', 'm', 'h'];
   const DN = { e: 'Easy', m: 'Medium', h: 'Hard' };
   const MULT = { e: 1, m: 1.5, h: 2 };
   const RANKS = [
-    { name: 'Rookie', icon: '🥉', xp: 0 }, { name: 'Challenger', icon: '🥈', xp: 300 },
-    { name: 'Contender', icon: '🥇', xp: 800 }, { name: 'Scholar', icon: '🎓', xp: 1600 },
-    { name: 'Master', icon: '🧠', xp: 3000 }, { name: 'Grandmaster', icon: '👑', xp: 5000 },
-    { name: 'Legend', icon: '🔥', xp: 8000 }
+    { name: 'Rookie', xp: 0 }, { name: 'Challenger', xp: 300 },
+    { name: 'Contender', xp: 800 }, { name: 'Scholar', xp: 1600 },
+    { name: 'Master', xp: 3000 }, { name: 'Grandmaster', xp: 5000 },
+    { name: 'Legend', xp: 8000 }
   ];
 
   function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -77,12 +79,13 @@
     const ne = Math.round(n * .4), nm = Math.round(n * .3), nh = n - ne - nm;
     return [...pick(cat, 'e', ne, r, seen), ...pick(cat, 'm', nm, r, seen), ...pick(cat, 'h', nh, r, seen)];
   }
-  function scoreFor(d, leftMs, totalMs) { return Math.round((100 + 50 * Math.max(0, leftMs) / totalMs) * MULT[d]); }
+  function comboMult(streak) { return 1 + Math.min(streak || 0, 5) * 0.1; }
+  function scoreFor(d, leftMs, totalMs, streak) { return Math.round((100 + 50 * Math.max(0, leftMs) / totalMs) * MULT[d] * comboMult(streak)); }
   function rankFor(xp) {
     let i = 0; RANKS.forEach((r, k) => { if (xp >= r.xp) i = k; });
     const cur = RANKS[i], nx = RANKS[i + 1];
-    return { idx: i, name: cur.name, icon: cur.icon, next: nx ? nx.xp : null, nextName: nx ? nx.name : null,
+    return { idx: i, name: cur.name, next: nx ? nx.xp : null, nextName: nx ? nx.name : null,
       pct: nx ? Math.round((xp - cur.xp) / (nx.xp - cur.xp) * 100) : 100 };
   }
-  return { CATS, DIFFS, DN, MULT, RANKS, rng, hash, shuffle, prep, genMath, pick, ladder, scoreFor, rankFor, Q };
+  return { CATS, DIFFS, DN, MULT, RANKS, rng, hash, shuffle, prep, genMath, pick, ladder, scoreFor, rankFor, comboMult, Q };
 });

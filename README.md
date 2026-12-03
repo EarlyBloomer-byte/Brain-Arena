@@ -1,38 +1,29 @@
-# 🧠 Brain Arena — Challenge Your Mind. Compete With the World.
+# Brain Arena — Challenge Your Mind. Compete With the World.
 
-A mobile-first knowledge battle game for Android: solo, daily, survival, vs-AI and live online 1v1 — across 8 categories and 3 difficulty levels, with African history and culture as a first-class category.
+A mobile-app knowledge battle game for Android (Mavuly Hackathon 2026, Game track): 8 categories, 3 difficulty levels, solo and live multiplayer, with African history and culture as a first-class category.
 
-## Features
+## Modes
 | Mode | What it does |
 |---|---|
-| 📅 Daily Challenge | 10 questions, identical for every player each day (date-seeded). Streak + bonus XP. |
-| 🎯 Solo Classic | 10 questions, any category, any difficulty (or an easy→hard ladder). |
-| ❤️ Survival | 3 lives, endless questions that ramp Easy → Medium → Hard. Optional rewarded-ad revive. |
-| 🤖 vs Computer | Head-to-head vs an AI rival (Easy/Medium/Hard strength). Always available offline. |
-| ⚔️ Online 1v1 | Real-time matchmaking over WebSocket. If nobody is online within 10 s you get an AI rival, so nobody waits. |
-| 🏆 Progression | Speed + difficulty scoring, XP, 7 ranks (Rookie → Legend), per-category accuracy, global leaderboard. |
+| Daily Challenge | 10 date-seeded questions, identical for every player each day. Streak, weekly tracker, bonus XP and coins. |
+| Quick Match (online 1v1) | Real-time WebSocket duel. If nobody is online within ~9 s an AI rival steps in, so nobody waits. |
+| Solo Classic | 10 questions, any category and difficulty (or an easy→hard ladder). |
+| Survival | 3 lives, endless questions that ramp Easy → Medium → Hard. Revive via rewarded ad or coins. |
+| Blitz | 60 seconds on the clock; wrong answers cost 3 s. |
+| vs Computer | Head-to-head against an AI rival (Easy/Medium/Hard), with a live tug-of-war score bar. |
 
-**Categories (8):** Science · Mathematics · Technology · History · Sports · General Knowledge · African History & Culture · Entertainment.
-**Difficulty:** points scale ×1 / ×1.5 / ×2 and each tier has its own questions. Maths also generates unlimited procedural questions.
+**Game feel:** answer-speed and difficulty scoring, combo multiplier (up to +50%), lifelines (50/50, Skip, +8 s), synthesized sound effects, haptics, confetti, animated results, Android back-button support.
+**Retention:** XP and 7 ranks, daily streak, 12 achievements, per-category accuracy, coins, avatar themes, global leaderboard.
+**Monetisation (designed in, payments are demo placeholders):** coins economy (earn by playing or rewarded video, spend on lifelines/revives/themes), coin packs in ₦, Brain Arena Plus subscription, rewarded-ad slots. See `watchAd()` in `www/js/app.js` to plug in AdMob, and the Shop tab for the store.
 
-## Run it locally (browser)
+## Run locally
 ```bash
 npm install
-npm start            # http://localhost:3000  — open in two browser tabs to test 1v1
-npm test             # validates all questions + engine
-node scripts/test-server.js   # full online match between two bots
+npm start                      # http://localhost:3000 (open two tabs to test 1v1)
+npm test                       # validates the question bank and engine
+node scripts/test-server.js    # full online match between two bots
 npm i --no-save jsdom && node scripts/test-ui.js   # plays every mode headlessly
 ```
 
-## Build locally instead
-`npm install && npx cap add android && npx cap sync android && cd android && ./gradlew assembleDebug`
-(needs JDK 17 + Android SDK). APK: `android/app/build/outputs/apk/debug/app-debug.apk` (~4–6 MB — far below the 300 MB limit).
-
-## Known limitations (v1)
-- Question bank is 120 handwritten questions (5 per category/difficulty) + generated maths. Replays repeat quickly — expanding it is the top priority.
-- Accounts are device-local profiles; the leaderboard trusts client-reported XP (no anti-cheat yet).
-- "Rewarded ads" are a demo placeholder (`rewarded()` in `app.js`) — swap in AdMob for production.
-- Debug-signed APK (fine for sideloading/judging; Play Store needs a release keystore).
-
 ## Roadmap
-Real accounts (Firebase/Supabase auth) · server-side score validation · 1,000+ questions with an admin panel · weekly seasons & tournaments · friend rooms/invite codes · AdMob + cosmetic store · sound & music · iOS via the same Capacitor code.
+Auth + server-side score validation · Many more questions · weekly seasons and tournaments · friend rooms · AdMob + Paystack · push reminders for the daily challenge · iOS from the same code.
