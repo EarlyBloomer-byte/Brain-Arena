@@ -74,7 +74,7 @@ function welcome() {
     <div class="lbl">Player name</div><input id="nm" maxlength="16" placeholder="e.g. QuizKing" autocomplete="off">
     <div class="lbl">Pick your avatar</div><div class="avpick">${UI.AV_CATS.map((c, i) => `<button data-av="${i}" class="${i === av ? 'on' : ''}" style="border-radius:50%">${avatar(i, 0, 46)}</button>`).join('')}</div>
     <div style="flex:1"></div><button class="btn" id="go">Enter the Arena ${I('play', 18, 'f')}</button>
-    <p class="note">8 categories · Solo, daily &amp; 1v1 battles · No sign-up needed</p></div>`, 'welcome');
+    <p class="note">500 questions · 8 categories · Solo, daily &amp; 1v1 battles · No sign-up needed</p></div>`, 'welcome');
     const nm = window.__nm || ''; $('#nm').value = nm;
     app.querySelectorAll('[data-av]').forEach(b => b.onclick = () => { window.__nm = $('#nm').value; av = +b.dataset.av; snd('click'); draw(); });
     $('#go').onclick = () => {
@@ -126,13 +126,18 @@ function picker(mode, pre) {
   const sel = { cat: pre || 'mix', diff: mode === 'bot' ? 'm' : 'mix' };
   const cats = [{ id: 'mix', name: 'Mixed', color: '#14e07a' }, ...BA.CATS];
   const dopts = mode === 'bot' ? [['e', 'Easy'], ['m', 'Medium'], ['h', 'Hard']] : [['mix', 'Mixed'], ['e', 'Easy'], ['m', 'Medium'], ['h', 'Hard']];
+  const poolCount = () => {
+    const categories = sel.cat === 'mix' ? BA.CATS.map(c => c.id) : [sel.cat];
+    const diffs = mode === 'bot' || sel.diff === 'mix' ? BA.DIFFS : [sel.diff];
+    return categories.reduce((total, c) => total + diffs.reduce((sum, d) => sum + BA.Q[c][d].length, 0), 0);
+  };
   const draw = () => {
     show(`<div class="full"><div class="topbar"><button class="icon-btn" id="back">${I('back', 22)}</button><h2>${mode === 'bot' ? 'vs Computer' : 'Solo Classic'}</h2></div>
     <h3 class="sec" style="margin-top:14px">Category</h3>
     <div class="cats">${cats.map(c => `<button class="cat ${sel.cat === c.id ? 'on' : ''}" style="--c:${c.color}" data-c="${c.id}"><span class="dot">${c.id === 'mix' ? I('target', 20) : I(UI.CI[c.id], 20, c.id === 'afr' ? 'f' : '')}</span><b>${c.name}</b></button>`).join('')}</div>
     <h3 class="sec">${mode === 'bot' ? 'Opponent strength' : 'Difficulty'}</h3>
     <div class="chips">${dopts.map(d => `<button class="chip ${sel.diff === d[0] ? 'on' : ''}" data-d="${d[0]}">${d[1]}</button>`).join('')}</div>
-    <p class="note">${sel.cat !== 'mix' ? CAT(sel.cat).desc : 'Questions from all eight categories.'}</p>
+    <p class="note">${sel.cat !== 'mix' ? CAT(sel.cat).desc : 'Questions from all eight categories.'}<br><b>${poolCount()} questions in this pool</b></p>
     <div style="flex:1"></div><button class="btn" id="start">Start ${I('play', 18, 'f')}</button></div>`, 'picker');
     $('#back').onclick = home;
     app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { sel.cat = b.dataset.c; snd('click'); draw(); });

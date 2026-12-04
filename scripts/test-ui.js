@@ -6,7 +6,13 @@ function boot() {
   return JSDOM.fromURL('http://localhost:3112/', { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true, beforeParse(w) {
     const st = w.setTimeout.bind(w), si = w.setInterval.bind(w);
     w.setTimeout = (f, ms) => st(f, (ms || 0) * 0.02); w.setInterval = (f, ms) => si(f, (ms || 0) * 0.02);
-    w.fetch = (u, o) => fetch(u, o); w.addEventListener('error', e => errors.push(e.message + ' @' + (e.error && e.error.stack || '').split('\n')[1])); w.scrollTo = () => {};
+    w.fetch = (u, o = {}) => {
+      const ctl = o.signal && new AbortController();
+      if (ctl && o.signal.aborted) ctl.abort();
+      else if (ctl) o.signal.addEventListener('abort', () => ctl.abort(), { once: true });
+      return fetch(u, { ...o, signal: ctl ? ctl.signal : undefined });
+    };
+    w.addEventListener('error', e => errors.push(e.message + ' @' + (e.error && e.error.stack || '').split('\n')[1])); w.scrollTo = () => {};
   } }).then(d => new Promise(r => d.window.addEventListener('load', () => setTimeout(() => r(d.window), 150))));
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -25,11 +31,14 @@ const ok = (c, m) => { if (!c) throw new Error('ASSERT ' + m); console.log('  âœ
 (async () => {
   const w = await boot(), $ = s => w.document.querySelector(s), $$ = s => [...w.document.querySelectorAll(s)];
   // onboarding
+  ok(/500 questions/.test(w.document.body.textContent), 'onboarding shows the 500-question bank size');
   $('#nm').value = 'Tester'; $('[data-av="6"]').click(); $('#go').click(); await until(w, '.hero');
   ok($('.hdr .nm').textContent === 'Tester' && /100/.test($('#coinp').textContent), 'onboarding â†’ home (name + 100 welcome coins)');
   ok(!/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(w.document.body.textContent), 'no emoji anywhere on home (custom SVG icons only)');
   // lifelines + quit dialog + android back
-  $('[data-m="classic"]').click(); await until(w, '#start'); $('#start').click(); await until(w, '.opt');
+  $('[data-m="classic"]').click(); await until(w, '#start');
+  ok(/500 questions in this pool/.test(w.document.body.textContent), 'mixed picker shows all 500 available questions');
+  $('#start').click(); await until(w, '.opt');
   $('[data-l="f50"]').click(); await sleep(20); ok($$('.opt.gone').length === 2, '50/50 hides two wrong answers');
   $('[data-l="freeze"]').click(); await sleep(20); ok($('[data-l="freeze"]').classList.contains('free') === false, 'time freeze consumed (now costs coins)');
   $('#quit').click(); ok(!!$('#modal'), 'quit asks for confirmation'); w.__back(); ok(!$('#modal') && !!$('.opt'), 'back button dismisses dialog, game continues');

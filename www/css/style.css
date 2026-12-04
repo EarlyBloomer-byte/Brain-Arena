@@ -11,6 +11,8 @@ body{background:radial-gradient(900px 500px at 85% -10%,rgba(59,213,255,.14),tra
 @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 h1,h2,h3,p{margin:0}h2{font-size:26px;font-weight:800;letter-spacing:-.3px}h3.sec{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:1.2px;margin:26px 2px 12px}
 button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;padding:0}
+button:focus-visible{outline:2px solid var(--acc2);outline-offset:3px}
+button:focus:not(:focus-visible){outline:none}
 .ic{flex:none;display:block}.ic.f{fill:currentColor}
 small{color:var(--mut);font-size:12.5px}
 /* header */
@@ -141,3 +143,4 @@ input{width:100%;background:var(--card);border:2px solid var(--line);color:var(-
 @keyframes up{from{transform:translateY(60px);opacity:.4}}
 .sheet h3{font-size:21px;font-weight:800}.sheet p{color:var(--mut);margin:8px 0 6px;line-height:1.5;font-size:14.5px}.sheet .big2{font-size:56px;font-weight:800;color:var(--acc)}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:25}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

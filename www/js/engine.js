@@ -1,10 +1,10 @@
 // Shared game logic. Used by the Android/web client AND the multiplayer server.
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./questions.js'), require('./questions2.js'));
-  else root.BA = factory(root.BA_Q, root.BA_Q2);
-})(typeof self !== 'undefined' ? self : this, function (Q1, Q2) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./questions.js'), require('./questions2.js'), require('./questions3.js'));
+  else root.BA = factory(root.BA_Q, root.BA_Q2, root.BA_Q3);
+})(typeof self !== 'undefined' ? self : this, function (Q1, Q2, Q3) {
   const Q = {};
-  Object.keys(Q1).forEach(c => { Q[c] = {}; ['e', 'm', 'h'].forEach(d => { Q[c][d] = Q1[c][d].concat((Q2 && Q2[c] && Q2[c][d]) || []); }); });
+  Object.keys(Q1).forEach(c => { Q[c] = {}; ['e', 'm', 'h'].forEach(d => { Q[c][d] = Q1[c][d].concat((Q2 && Q2[c] && Q2[c][d]) || [], (Q3 && Q3[c] && Q3[c][d]) || []); }); });
   const CATS = [
     { id: 'sci', name: 'Science', color: '#22c55e', desc: 'Physics, biology, chemistry and the natural world' },
     { id: 'math', name: 'Mathematics', color: '#3b82f6', desc: 'Numbers, logic, geometry and quick mental maths' },

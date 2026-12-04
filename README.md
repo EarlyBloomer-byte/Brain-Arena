@@ -17,6 +17,8 @@ A mobile-app knowledge battle game for Android (Mavuly Hackathon 2026, Game trac
 **Monetisation (designed in, payments are demo placeholders):** coins economy (earn by playing or rewarded video, spend on lifelines/revives/themes), coin packs in ₦, Brain Arena Plus subscription, rewarded-ad slots. See `watchAd()` in `www/js/app.js` to plug in AdMob, and the Shop tab for the store.
 
 ## Run locally
+Requires Node.js 22 or newer (Capacitor tooling and its patched archive dependency).
+
 ```bash
 npm install
 npm start                      # http://localhost:3000 (open two tabs to test 1v1)
